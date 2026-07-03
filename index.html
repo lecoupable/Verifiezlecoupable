@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Le Coupable n'est pas Léa - Tome 2 — Vérificateur de réponse</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: #000;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 480px;
+      display: none;
+      text-align: center;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .container {
+      background: #1a1a1a;
+      border: 2px solid #FFEB3B;
+      border-radius: 8px;
+      padding: 2.5rem 1.75rem;
+      box-shadow: 0 8px 32px rgba(255, 235, 59, 0.25);
+    }
+
+    .book-header {
+      margin-bottom: 2rem;
+      border-bottom: 1px solid rgba(255, 235, 59, 0.3);
+      padding-bottom: 1.5rem;
+    }
+
+    .book-title {
+      font-family: "Georgia", "Garamond", serif;
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      color: #FFEB3B;
+      margin-bottom: 0.25rem;
+      line-height: 1.3;
+    }
+
+    .tome-label {
+      font-size: 12px;
+      color: #E53935;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      margin-bottom: 0.5rem;
+    }
+
+    .book-author {
+      font-size: 13px;
+      color: #999;
+      letter-spacing: 0.3px;
+      font-style: italic;
+    }
+
+    h1 {
+      font-family: "Georgia", "Garamond", serif;
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.75rem;
+      color: #FFEB3B;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #999;
+      margin-bottom: 2rem;
+      letter-spacing: 0.3px;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #FFEB3B;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.3px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      font-size: 16px;
+      background: #000;
+      border: 2px solid #FFEB3B;
+      border-radius: 4px;
+      color: #fff;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #E53935;
+      box-shadow: 0 0 0 2px rgba(229, 57, 53, 0.3);
+    }
+
+    input[type="text"]::placeholder {
+      color: #666;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      font-size: 16px;
+      font-weight: 600;
+      background: #FFEB3B;
+      color: #000;
+      border: 2px solid #FFEB3B;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      letter-spacing: 0.3px;
+      margin-top: 1rem;
+    }
+
+    button:hover {
+      background: #E53935;
+      border-color: #E53935;
+      color: #fff;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .result-icon {
+      font-size: 64px;
+      margin-bottom: 1.5rem;
+    }
+
+    .result-title {
+      font-family: "Georgia", "Garamond", serif;
+      font-size: 32px;
+      font-weight: 400;
+      margin-bottom: 1rem;
+      letter-spacing: 0.5px;
+    }
+
+    .result-message {
+      font-size: 16px;
+      line-height: 1.8;
+      margin-bottom: 2rem;
+      color: #ddd;
+    }
+
+    .killer-name {
+      font-family: "Georgia", "Garamond", serif;
+      font-size: 20px;
+      font-weight: 400;
+      color: #FFEB3B;
+      letter-spacing: 0.3px;
+      margin: 1rem 0;
+    }
+
+    .book-footer {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 235, 59, 0.3);
+      font-size: 12px;
+      color: #666;
+      letter-spacing: 0.3px;
+    }
+
+    .success .result-title {
+      color: #FFEB3B;
+    }
+
+    .success .result-icon {
+      animation: bounce 0.6s ease;
+    }
+
+    .error .result-title {
+      color: #E53935;
+    }
+
+    .error button {
+      background: #E53935;
+      border-color: #E53935;
+      color: #fff;
+    }
+
+    .error button:hover {
+      background: #FFEB3B;
+      border-color: #FFEB3B;
+      color: #000;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Form Page -->
+  <div id="formPage" class="page active">
+    <div class="container">
+      <div class="book-header">
+        <div class="tome-label">TOME 2</div>
+        <div class="book-title">Le Coupable n'est pas Léa</div>
+        <div class="book-author">par Zoel Ashly</div>
+      </div>
+
+      <h1>Vérification</h1>
+      <p class="subtitle">Qui est le coupable cette fois ?</p>
+
+      <form id="killerForm">
+        <div class="form-group">
+          <label for="answer">Le coupable est...</label>
+          <input
+            type="text"
+            id="answer"
+            name="answer"
+            autocomplete="off"
+            placeholder="Entrez le nom..."
+            required
+          />
+        </div>
+        <button type="submit" id="verifyBtn">Vérifier</button>
+      </form>
+
+      <div class="book-footer">
+        Une énigme de Zoel Ashly
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Page -->
+  <div id="successPage" class="page success">
+    <div class="container">
+      <div class="book-header">
+        <div class="tome-label">TOME 2</div>
+        <div class="book-title">Le Coupable n'est pas Léa</div>
+        <div class="book-author">par Zoel Ashly</div>
+      </div>
+
+      <div class="result-icon">✓</div>
+      <h1 class="result-title">Résolu !</h1>
+      <p class="result-message">
+        Vous avez démasqué le coupable du Tome 2.
+      </p>
+      <div class="killer-name" id="killerNameDisplay"></div>
+      <p class="result-message">
+        Félicitations, vous avez résolu l'énigme !
+      </p>
+      <button onclick="location.reload()">Recommencer</button>
+
+      <div class="book-footer">
+        Merci d'avoir lu Le Coupable n'est pas Léa - Tome 2
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Page -->
+  <div id="errorPage" class="page error">
+    <div class="container">
+      <div class="book-header">
+        <div class="tome-label">TOME 2</div>
+        <div class="book-title">Le Coupable n'est pas Léa</div>
+        <div class="book-author">par Zoel Ashly</div>
+      </div>
+
+      <h1 class="result-title">Pas tout à fait</h1>
+      <p class="result-message">
+        Ce n'est pas le bon coupable.<br><br>
+        Continuez à déduire. Vérifiez vos 18 indices et réessayez.
+      </p>
+      <button onclick="showForm()">Réessayer</button>
+
+      <div class="book-footer">
+        Une énigme de Zoel Ashly
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ANSWER_HASH = '18fb60acb12a08530d95f8a11c43d917f0a2fd12f95ac4f96d469a0afcb68dea';
+    const ENCRYPTED_KILLER = 'R2FzcGFyZA==';
+    const form = document.getElementById('killerForm');
+    const answerInput = document.getElementById('answer');
+    const verifyBtn = document.getElementById('verifyBtn');
+
+    function decryptKiller(encrypted) {
+      return atob(encrypted);
+    }
+
+    function showForm() {
+      document.getElementById('formPage').classList.add('active');
+      document.getElementById('successPage').classList.remove('active');
+      document.getElementById('errorPage').classList.remove('active');
+      answerInput.value = '';
+      answerInput.focus();
+    }
+
+    function showSuccess() {
+      document.getElementById('formPage').classList.remove('active');
+      document.getElementById('successPage').classList.add('active');
+      document.getElementById('errorPage').classList.remove('active');
+      document.getElementById('killerNameDisplay').textContent = decryptKiller(ENCRYPTED_KILLER) + '.';
+    }
+
+    function showError() {
+      document.getElementById('formPage').classList.remove('active');
+      document.getElementById('successPage').classList.remove('active');
+      document.getElementById('errorPage').classList.add('active');
+    }
+
+    function normalizeInput(str) {
+      return str
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    async function hashInput(str) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(str);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      
+      const rawInput = answerInput.value;
+      if (!rawInput.trim()) return;
+
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = 'Vérification...';
+
+      try {
+        const normalized = normalizeInput(rawInput);
+        const hash = await hashInput(normalized);
+
+        if (hash === ANSWER_HASH) {
+          showSuccess();
+        } else {
+          showError();
+        }
+      } catch (err) {
+        showError();
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = 'Vérifier';
+      }
+    }
+
+    form.addEventListener('submit', handleSubmit);
+    answerInput.focus();
+  </script>
+</body>
+</html>
